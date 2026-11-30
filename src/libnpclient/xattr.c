@@ -75,15 +75,12 @@ done:
 }
 
 ssize_t
-npc_listxattr (Npcfid *root, char *path, char *buf, size_t size)
+npc_flistxattr (Npcfid *fid, char *buf, size_t size)
 {
-	Npcfid *fid = NULL;
 	Npcfid *attrfid = NULL;
 	ssize_t ret = -1;
 	size_t n, tot;
 
-	if (!(fid = npc_walk (root, path)))
-		goto done;
 	if (!(attrfid = npc_fid_alloc(fid->fsys)))
 		goto done;
         ret = npc_xattrwalk (fid, attrfid, NULL);
@@ -107,11 +104,22 @@ npc_listxattr (Npcfid *root, char *path, char *buf, size_t size)
 	}
 	ret = tot;
 done:
-	if (fid)
-		(void)npc_clunk (fid);
 	if (attrfid)
 		(void)npc_clunk (attrfid);
         return ret;
+}
+
+ssize_t
+npc_listxattr (Npcfid *root, char *path, char *buf, size_t size)
+{
+	Npcfid *fid;
+	ssize_t ret;
+
+	if (!(fid = npc_walk (root, path)))
+		return -1;
+	ret = npc_flistxattr (fid, buf, size);
+	(void)npc_clunk (fid);
+	return ret;
 }
 
 ssize_t

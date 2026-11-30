@@ -304,6 +304,7 @@ int npc_utime(Npcfid *root, char *path, const struct utimbuf *times);
 
 /* Wrappers for xattrwalk/xattrcreate.
  */
+ssize_t npc_flistxattr (Npcfid *fid, char *buf, size_t size);
 ssize_t npc_listxattr (Npcfid *root, char *path, char *buf, size_t size);
 ssize_t npc_getxattr (Npcfid *root, char *path, char *attr,
 		      char *buf, size_t size);
