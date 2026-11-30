@@ -111,6 +111,39 @@ done:
     return rc;
 }
 
+/* Try to Txattrwalk an open fid.
+ * This mimics what the linux kernel v9fs client does when listing the
+ * xattrs of an open file whose dentry has no unopened fid.
+ */
+int cmd_open_xattrwalk (Npcfid *root, int argc, char **argv)
+{
+    char *filename;
+    Npcfid *fid;
+    int rc = -1;
+
+    if (argc != 2) {
+        fprintf (stderr, "Usage: %s %s filename\n", prog, argv[0]);
+        return -1;
+    }
+    filename = argv[1];
+    fid = npc_open_bypath (root, filename, O_RDONLY);
+    if (fid == NULL) {
+        errn (np_rerror (), "open %s", filename);
+        return -1;
+    }
+    if (npc_flistxattr (fid, NULL, 0) < 0) {
+        errn (np_rerror (), "xattrwalk %s", filename);
+        goto done;
+    }
+    rc = 0;
+done:
+    if (npc_clunk (fid) < 0) {
+        errn (np_rerror (), "clunk %s", filename);
+        return -1;
+    }
+    return rc;
+}
+
 /* Tread should work on opened fids even if the file has been removed
  * See also: chaos/diod#47
  */
@@ -1158,6 +1191,12 @@ static struct subcmd subcmds[] = {
         .name = "bug-open-walk",
         .desc = "Twalk on open fid",
         .cmd = cmd_open_walk,
+        .hidden = true,
+    },
+    {
+        .name = "bug-open-xattrwalk",
+        .desc = "Txattrwalk on open fid",
+        .cmd = cmd_open_xattrwalk,
         .hidden = true,
     },
     {
