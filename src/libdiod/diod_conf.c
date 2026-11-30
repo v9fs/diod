@@ -73,6 +73,7 @@
 #define RO_STATFS_PASSTHRU      0x00010000
 #define RO_AUTH_REQUIRED_CTL    0x00020000
 #define RO_HOSTNAME_LOOKUP      0x00040000
+#define RO_STRICT_WALK          0x00080000
 
 typedef struct {
     int          debuglevel;
@@ -80,6 +81,7 @@ typedef struct {
     int          auth_required;
     int          hostname_lookup;
     int          statfs_passthru;
+    int          strict_walk;
     int          userdb;
     int          allsquash;
     char        *squashuser;
@@ -167,6 +169,7 @@ diod_conf_init (void)
     config.auth_required = DFLT_AUTH_REQUIRED;
     config.hostname_lookup = DFLT_HOSTNAME_LOOKUP;
     config.statfs_passthru = DFLT_STATFS_PASSTHRU;
+    config.strict_walk = DFLT_STRICT_WALK;
     config.userdb = DFLT_USERDB;
     config.allsquash = DFLT_ALLSQUASH;
     config.squashuser = _xstrdup (DFLT_SQUASHUSER);
@@ -268,6 +271,16 @@ void diod_conf_set_statfs_passthru (int i)
 {
     config.statfs_passthru = i;
     config.ro_mask |= RO_STATFS_PASSTHRU;
+}
+
+/* strict_walk - whether Twalk/Txattrwalk of an open fid is an error
+ */
+int diod_conf_get_strict_walk (void) { return config.strict_walk; }
+int diod_conf_opt_strict_walk (void) { return config.ro_mask & RO_STRICT_WALK; }
+void diod_conf_set_strict_walk (int i)
+{
+    config.strict_walk = i;
+    config.ro_mask |= RO_STRICT_WALK;
 }
 
 /* userdb - whether to do passwd/group lookup
@@ -778,6 +791,11 @@ diod_conf_init_config_file (char *path) /* FIXME: ENOMEM is fatal */
             config.statfs_passthru = DFLT_STATFS_PASSTHRU;
             _lua_getglobal_int (path, L, "statfs_passthru",
                                 &config.statfs_passthru);
+        }
+        if (!(config.ro_mask & RO_STRICT_WALK)) {
+            config.strict_walk = DFLT_STRICT_WALK;
+            _lua_getglobal_int (path, L, "strict_walk",
+                                &config.strict_walk);
         }
         if (!(config.ro_mask & RO_USERDB)) {
             config.userdb = DFLT_USERDB;

@@ -63,6 +63,8 @@ walk is used to descend a directory represented by fid using successive path ele
 
 fid can be cloned to newfid by calling walk with nwname set to zero.
 
+walk(5) says that fid must not have been opened with lopen or lcreate.  diod does not enforce this by default, because Linux v9fs clients have walked open fids.  With `--strict-walk` (or `strict_walk = 1`), diod fails such a walk, including a clone, with EBUSY.
+
 See the Plan 9 manual page for
 [walk(5)](http://9p.io/magic/man2html/5/walk).
 
@@ -313,6 +315,8 @@ size[4] Txattrwalk tag[2] fid[4] newfid[4] name[s]
 size[4] Rxattrwalk tag[2] size[8]
 ```
 xattrwalk gets a newfid pointing to xattr name. This fid can later be used to read the xattr value. If name is NULL newfid can be used to get the list of extended attributes associated with the file system object.
+
+Like walk, xattrwalk fails with EBUSY if fid has been opened and diod was started with `--strict-walk`.
 
 #### xattrcreate -- prepare to set extended attribute
 ```

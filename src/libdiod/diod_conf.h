@@ -19,6 +19,7 @@
 #define DFLT_AUTH_REQUIRED      1
 #define DFLT_HOSTNAME_LOOKUP    1
 #define DFLT_STATFS_PASSTHRU    0
+#define DFLT_STRICT_WALK        0
 #define DFLT_USERDB             1
 #define DFLT_ALLSQUASH          0
 #define DFLT_SQUASHUSER         "nobody"
@@ -60,6 +61,10 @@ void    diod_conf_set_hostname_lookup (int i);
 int     diod_conf_get_statfs_passthru (void);
 int     diod_conf_opt_statfs_passthru (void);
 void    diod_conf_set_statfs_passthru (int i);
+
+int     diod_conf_get_strict_walk (void);
+int     diod_conf_opt_strict_walk (void);
+void    diod_conf_set_strict_walk (int i);
 
 int     diod_conf_get_userdb (void);
 int     diod_conf_opt_userdb (void);
