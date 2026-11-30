@@ -101,6 +101,7 @@ struct Npfcall {
  */
 #define FID_FLAGS_ZOMBIE	0x01
 #define FID_FLAGS_ROFS		0x02
+#define FID_FLAGS_OPEN		0x04	/* opened by Tlopen or Tlcreate */
 
 struct Npfid {
 	int		magic;
@@ -245,6 +246,7 @@ enum {
 	SRV_FLAGS_DAC_BYPASS  	=0x00200000,
 	SRV_FLAGS_SETGROUPS	=0x00400000,
 	SRV_FLAGS_LOOSEFID	=0x00800000, /* work around buggy clients */
+	SRV_FLAGS_STRICTWALK	=0x01000000, /* no Twalk/Txattrwalk of open fid */
 };
 
 typedef char * (*SynGetF)(char *name, void *arg);

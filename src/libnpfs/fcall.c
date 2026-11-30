@@ -325,7 +325,18 @@ np_walk(Npreq *req, Npfcall *tc)
 		goto done;
 	}
 #endif
-	/* FIXME: error if fid has been opened */
+	/* walk(5): fid must not have been opened for I/O by an open or
+	 * create message.  Linux v9fs clients have long done this anyway
+	 * (chaos/diod#47), so it is only enforced on request.
+	 */
+	if ((fid->flags & FID_FLAGS_OPEN)
+			&& (conn->srv->flags & SRV_FLAGS_STRICTWALK)) {
+		np_uerror (EBUSY);
+		np_logmsg (conn->srv, "%s@%s:%s: walk: fid %d is open",
+			   fid->user->uname, np_conn_get_client_id (conn),
+			   fid->aname, tc->u.twalk.fid);
+		goto done;
+	}
 
 	if (tc->u.twalk.nwname > MAXWELEM) {
 		np_uerror(EIO);
@@ -362,7 +373,7 @@ np_walk(Npreq *req, Npfcall *tc)
 		np_tpool_incref(fid->tpool);
 		newfid->tpool = fid->tpool;
 		newfid->type = fid->type;
-		newfid->flags = fid->flags;
+		newfid->flags = fid->flags & ~FID_FLAGS_OPEN;
 		if (!(newfid->aname = strdup (fid->aname))) {
 			np_uerror (ENOMEM);
 			np_logerr (conn->srv, "walk: out of memory");
@@ -644,6 +655,8 @@ np_lopen(Npreq *req, Npfcall *tc)
 		}
 		rc = (*req->conn->srv->lopen)(fid, tc->u.tlopen.flags);
 	}
+	if (rc)
+		fid->flags |= FID_FLAGS_OPEN;
 done:
 	return rc;
 }
@@ -681,6 +694,7 @@ np_lcreate(Npreq *req, Npfcall *tc)
 	}
 	if (rc) {
 		//np_fid_omode_set(fid, O_CREAT|O_WRONLY|O_TRUNC);
+		fid->flags |= FID_FLAGS_OPEN;
 		fid->type = rc->u.rlcreate.qid.type;
 	}
 done:
@@ -912,6 +926,17 @@ np_xattrwalk(Npreq *req, Npfcall *tc)
 		goto done;
 	}
 
+	/* Txattrwalk is a walk; the same rule applies (see np_walk).
+	 */
+	if ((fid->flags & FID_FLAGS_OPEN)
+			&& (conn->srv->flags & SRV_FLAGS_STRICTWALK)) {
+		np_uerror (EBUSY);
+		np_logmsg (conn->srv, "%s@%s:%s: xattrwalk: fid %d is open",
+			   fid->user->uname, np_conn_get_client_id (conn),
+			   fid->aname, tc->u.txattrwalk.fid);
+		goto done;
+	}
+
 	attrfid = np_fid_create(conn, tc->u.txattrwalk.attrfid);
 	if (!attrfid) {
 		if (np_rerror () == EEXIST) {
@@ -933,7 +958,7 @@ np_xattrwalk(Npreq *req, Npfcall *tc)
 	np_tpool_incref(fid->tpool);
 	attrfid->tpool = fid->tpool;
 	attrfid->type = fid->type;
-	attrfid->flags = fid->flags;
+	attrfid->flags = fid->flags & ~FID_FLAGS_OPEN;
 	if (!(attrfid->aname = strdup (fid->aname))) {
 		np_uerror (ENOMEM);
 		np_logerr (conn->srv, "xattrwalk: out of memory");
