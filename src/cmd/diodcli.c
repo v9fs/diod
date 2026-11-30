@@ -81,6 +81,7 @@ int cmd_open_walk (Npcfid *root, int argc, char **argv)
 {
     char *filename;
     Npcfid *fid;
+    Npcfid *nfid;
     int rc = -1;
 
     if (argc != 2) {
@@ -93,8 +94,12 @@ int cmd_open_walk (Npcfid *root, int argc, char **argv)
         errn (np_rerror (), "open %s", filename);
         return -1;
     }
-    if (npc_walk (fid, "..") < 0) {
+    if (!(nfid = npc_walk (fid, ".."))) {
         errn (np_rerror (), "walk %s/..", filename);
+        goto done;
+    }
+    if (npc_clunk (nfid) < 0) {
+        errn (np_rerror (), "clunk %s/..", filename);
         goto done;
     }
     rc = 0;
