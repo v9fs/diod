@@ -87,8 +87,12 @@ npc_listxattr (Npcfid *root, char *path, char *buf, size_t size)
 	if (!(attrfid = npc_fid_alloc(fid->fsys)))
 		goto done;
         ret = npc_xattrwalk (fid, attrfid, NULL);
-	if (ret < 0)
+	if (ret < 0) {
+		/* the server did not create attrfid, so don't clunk it */
+		npc_fid_free (attrfid);
+		attrfid = NULL;
 		goto done;
+	}
 	if (buf == NULL || size == 0)
 		goto done;
 	if (ret > size) {
@@ -123,8 +127,12 @@ npc_getxattr (Npcfid *root, char *path, char *attr, char *buf, size_t size)
 	if (!(attrfid = npc_fid_alloc(fid->fsys)))
 		goto done;
         ret = npc_xattrwalk (fid, attrfid, attr);
-	if (ret < 0)
+	if (ret < 0) {
+		/* the server did not create attrfid, so don't clunk it */
+		npc_fid_free (attrfid);
+		attrfid = NULL;
 		goto done;
+	}
 	if (buf == NULL || size == 0)
 		goto done;
 	if (ret > size) {
