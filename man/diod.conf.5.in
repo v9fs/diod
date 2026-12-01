@@ -85,6 +85,13 @@ The default is \fIstderr\fR.
 This option configures statfs to return the host file system's type
 rather than V9FS_MAGIC.
 The default is 0 (return V9FS_MAGIC).
+.TP
+.I "strict_walk = 1"
+This option makes Twalk and Txattrwalk requests on a fid that has been
+opened fail with EBUSY, as required by walk(5).
+Some clients rely on walking open fids and will not work with it.
+It takes effect when diod starts, not when the configuration is reloaded.
+The default is 0 (allow them).
 .SH "EXPORT OPTIONS"
 The following export options are defined:
 .TP

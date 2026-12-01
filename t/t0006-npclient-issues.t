@@ -42,6 +42,10 @@ test_expect_success 'Twalk on an open fid works' '
 	mkdir -p export/subdir &&
         $PATH_DIODCLI bug-open-walk subdir
 '
+test_expect_success 'Txattrwalk on an open fid works' '
+	touch export/xattrwalkfile &&
+	$PATH_DIODCLI bug-open-xattrwalk xattrwalkfile
+'
 test_expect_success 'Tread on an open fid works after removal' '
 	dd if=/dev/urandom count=1 of=export/testfile &&
         $PATH_DIODCLI bug-open-rm-read testfile

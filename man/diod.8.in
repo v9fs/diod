@@ -65,6 +65,13 @@ It overrides the \fIhostname_lookup\fR setting in diod.conf (5).
 Make statfs report the exported file system's type rather than V9FS_MAGIC.
 This option overrides the \fIstatfs_passthru\fR setting in diod.conf (5).
 .TP
+.I "-W, --strict-walk"
+Fail Twalk and Txattrwalk requests on a fid that has been opened,
+as required by walk(5), with EBUSY.
+This can be used to check that a client follows the protocol, but
+some clients rely on walking open fids and will not work.
+This option overrides the \fIstrict_walk\fR setting in diod.conf (5).
+.TP
 .I "-N, --no-userdb"
 This option disables password/group lookups.
 It allows any uid to attach and assumes gid=uid, and supplementary groups
